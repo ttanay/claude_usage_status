@@ -31,6 +31,7 @@ FIELDS=(
 usage() {
     cat <<EOF
 Usage: ${0##*/} [options]
+  -s, --status          print a one-line summary, e.g. for a status bar
   -j, --json            output a JSON object
   -f, --fields LIST     output only these fields (comma-separated)
   -e, --exclude LIST    output all fields except these (comma-separated)
@@ -38,7 +39,7 @@ Usage: ${0##*/} [options]
   -o, --output FILE     also write the output to FILE (overwritten)
   -h, --help            show this help
 
-With no -j, -f or -e, a human-readable report is printed. With -f or -e and
+With no -s, -j, -f or -e, a human-readable report is printed. With -f or -e and
 no -j, fields are printed as name=value lines.
 EOF
 }
@@ -275,14 +276,23 @@ text_report() {
     '
 }
 
+# One line for status bars. The last part answers: can the weekly limit still be used up?
+status_line() {
+    jq -r '
+    "5h \(.five_hour_used_percentage)% · wk \(.seven_day_used_percentage)% · can use all: " + ({
+        yes: "yes", no: "no", uncertain: "maybe", unknown: "?", already_exhausted: "used up"
+    }[.exhaustible])'
+}
+
 main() {
-    local outfile="" json=0 fields="" exclude="" selecting=0 cmd text data name
+    local outfile="" status=0 json=0 fields="" exclude="" selecting=0 cmd text data name
     while (($#)); do
         # Accept --name=value as well as --name value.
         if [[ $1 == --*=* ]]; then
             set -- "${1%%=*}" "${1#*=}" "${@:2}"
         fi
         case $1 in
+            -s | --status) status=1; shift ;;
             -j | --json) json=1; shift ;;
             -f | --fields | -e | --exclude | -o | --output)
                 (($# >= 2)) && [[ -n $2 ]] || bad_usage "$1 needs an argument"
@@ -297,6 +307,8 @@ main() {
             *) bad_usage "unknown argument: $1" ;;
         esac
     done
+
+    ((status && (json || selecting))) && bad_usage "--status cannot be combined with -j, -f or -e"
 
     # Reject typos before spending time on /usage.
     local -a names
@@ -333,7 +345,9 @@ main() {
     fi
 
     render() {
-        if ((json)); then
+        if ((status)); then
+            status_line <<<"$data"
+        elif ((json)); then
             printf '%s\n' "$data"
         elif ((selecting)); then
             key_value <<<"$data"

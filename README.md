@@ -13,6 +13,7 @@ the weekly limit can still be exhausted given the 5-hour limit.
 
 ```bash
 ./claude-usage.sh                  # readable report
+./claude-usage.sh --status         # one-line summary for a status bar
 ./claude-usage.sh --json           # all fields as JSON
 ./claude-usage.sh -o report.txt    # print and also write to a file
 ./claude-usage.sh --help
@@ -20,6 +21,7 @@ the weekly limit can still be exhausted given the 5-hour limit.
 
 | Option | Short | Description |
 |---|---|---|
+| `--status` | `-s` | One-line summary; not combinable with `-j`, `-f` or `-e` |
 | `--json` | `-j` | Output a JSON object |
 | `--fields LIST` | `-f` | Output only these fields (comma-separated) |
 | `--exclude LIST` | `-e` | Output all fields except these (comma-separated) |
@@ -33,6 +35,12 @@ With `-f` or `-e` and no `--json`, fields are printed as `name=value` lines.
 ./claude-usage.sh -f seven_day_used_percentage,exhaustible
 ./claude-usage.sh --json -e raw_usage,five_hour_tokens,seven_day_tokens
 ```
+
+## Status line
+
+`--status` prints a line such as `5h 3% · wk 8% · can use all: yes`: the 5-hour
+usage, the weekly usage, and the `exhaustible` verdict (`yes`, `no`, `maybe`,
+`?` when unknown, or `used up`).
 
 ## Fields
 
