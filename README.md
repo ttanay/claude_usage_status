@@ -38,9 +38,17 @@ With `-f` or `-e` and no `--json`, fields are printed as `name=value` lines.
 
 ## Status line
 
-`--status` prints a line such as `5h 3% · wk 8% · can use all: yes`: the 5-hour
-usage, the weekly usage, and the `exhaustible` verdict (`yes`, `no`, `maybe`,
-`?` when unknown, or `used up`).
+`--status` prints a line such as `5h 3% · wk 8% · use_projection:waste`: the
+5-hour usage, the weekly usage, and where the week will end at the current pace.
+
+| `use_projection` | Meaning |
+|---|---|
+| `exhaust` | The weekly limit is hit before the reset, or already is |
+| `consume` | 90-100% of the limit is used by the reset |
+| `waste` | Less than 90% is used by the reset |
+
+This is the straight-line projection described below, so it is unreliable early
+in the week.
 
 ## Fields
 

@@ -10,6 +10,8 @@ WINDOW=$((5 * 3600))
 WEEK=$((7 * 86400))
 # Session percentage that must be observed before history is trusted.
 MIN_OBSERVED=20
+# Projected weekly percentage from which --status reports "consume".
+CONSUME_MIN=90
 
 # Every output field, in output order. Names follow the status line JSON where
 # it has an equivalent. Times are epoch seconds.
@@ -276,12 +278,14 @@ text_report() {
     '
 }
 
-# One line for status bars. The last part answers: can the weekly limit still be used up?
+# One line for status bars. use_projection is where the week ends at the current pace:
+# exhaust (limit hit before the reset), consume (at least CONSUME_MIN% used) or waste.
 status_line() {
-    jq -r '
-    "5h \(.five_hour_used_percentage)% · wk \(.seven_day_used_percentage)% · can use all: " + ({
-        yes: "yes", no: "no", uncertain: "maybe", unknown: "?", already_exhausted: "used up"
-    }[.exhaustible])'
+    jq -r --argjson min "$CONSUME_MIN" '
+    "5h \(.five_hour_used_percentage)% · wk \(.seven_day_used_percentage)% · use_projection:" +
+        (if .seven_day_used_percentage >= 100 or .seven_day_projected_percentage > 100 then "exhaust"
+         elif .seven_day_projected_percentage >= $min then "consume"
+         else "waste" end)'
 }
 
 main() {
