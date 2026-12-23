@@ -5,7 +5,7 @@ set -euo pipefail
 export LC_ALL=C
 
 CONFIG_DIR=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
-HISTORY=${CLAUDE_USAGE_HISTORY:-${XDG_STATE_HOME:-$HOME/.local/state}/claude-usage/history.tsv}
+HISTORY=${CLAUDE_USAGE_STATUS_HISTORY:-${XDG_STATE_HOME:-$HOME/.local/state}/claude_usage_status/history.tsv}
 WINDOW=$((5 * 3600))
 WEEK=$((7 * 86400))
 # Session percentage that must be observed before history is trusted.
@@ -246,7 +246,7 @@ text_report() {
         (if $elapsed < 10 then "                   (early in the period, so this can swing a lot)" else empty end),
         (if $reached then "                   limit reached around \($reached | when)" else empty end);
 
-    "Claude usage report, \(.generated_at | strflocaltime("%F %H:%M %Z"))",
+    "claude_usage_status report, \(.generated_at | strflocaltime("%F %H:%M %Z"))",
     "", "== /usage ==", .raw_usage,
     "", "== Likely usage at the current pace ==",
     (if .five_hour_resets_at then

@@ -1,4 +1,4 @@
-# claude-usage
+# claude_usage_status
 
 Shows your Claude Code subscription usage: how much of the 5-hour and weekly
 limits you have used, how much you are likely to use by each reset, and whether
@@ -12,11 +12,11 @@ the weekly limit can still be exhausted given the 5-hour limit.
 ## Usage
 
 ```bash
-./claude-usage.sh                  # readable report
-./claude-usage.sh --status         # one-line summary for a status bar
-./claude-usage.sh --json           # all fields as JSON
-./claude-usage.sh -o report.txt    # print and also write to a file
-./claude-usage.sh --help
+./claude_usage_status.sh                  # readable report
+./claude_usage_status.sh --status         # one-line summary for a status bar
+./claude_usage_status.sh --json           # all fields as JSON
+./claude_usage_status.sh -o report.txt    # print and also write to a file
+./claude_usage_status.sh --help
 ```
 
 | Option | Short | Description |
@@ -32,8 +32,8 @@ the weekly limit can still be exhausted given the 5-hour limit.
 With `-f` or `-e` and no `--json`, fields are printed as `name=value` lines.
 
 ```bash
-./claude-usage.sh -f seven_day_used_percentage,exhaustible
-./claude-usage.sh --json -e raw_usage,five_hour_tokens,seven_day_tokens
+./claude_usage_status.sh -f seven_day_used_percentage,exhaustible
+./claude_usage_status.sh --json -e raw_usage,five_hour_tokens,seven_day_tokens
 ```
 
 ## Status line
@@ -106,5 +106,5 @@ began. It is unreliable early in a window.
 
 | Path | Purpose | Override |
 |---|---|---|
-| `~/.local/state/claude-usage/history.tsv` | Saved samples | `CLAUDE_USAGE_HISTORY`, `XDG_STATE_HOME` |
+| `~/.local/state/claude_usage_status/history.tsv` | Saved samples | `CLAUDE_USAGE_STATUS_HISTORY`, `XDG_STATE_HOME` |
 | `~/.claude/projects/` | Session logs, read only | `CLAUDE_CONFIG_DIR` |
