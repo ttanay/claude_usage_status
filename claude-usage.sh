@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Report Claude Code usage limits, local token counts, and whether the weekly
+# Report Claude Code usage limits, projected usage, local token counts, and whether the weekly
 # limit can still be exhausted given the 5-hour limit.
 set -euo pipefail
 export LC_ALL=C
@@ -176,9 +176,44 @@ feasibility() {
     }'
 }
 
+# Straight-line projection to the reset, at the average pace of this period.
+# $1 = label, $2 = percent used, $3 = reset epoch, $4 = period length in seconds
+project() {
+    local elapsed=$((NOW - ($3 - $4))) hit
+    ((elapsed > 0)) || elapsed=1
+    awk -v label="$1" -v used="$2" -v e="$elapsed" -v len="$4" 'BEGIN {
+        end = used * len / e
+        printf "  %-16s %s%% used, %.0f%% of the time gone -> ", label, used, 100 * e / len
+        if (used >= 100)    printf "already at the limit\n"
+        else if (end > 100) printf "on course to hit the limit early\n"
+        else                printf "about %.0f%% by reset, %.0f%% left unused\n", end, 100 - end
+        if (e < len / 10)   printf "  %-16s (early in the period, so this can swing a lot)\n", ""
+    }'
+    # When the limit will be reached, if that is before the reset.
+    hit=$(awk -v used="$2" -v e="$elapsed" -v now="$NOW" -v reset="$3" 'BEGIN {
+        if (used <= 0 || used >= 100) exit
+        t = now + (100 - used) * e / used
+        if (t < reset) printf "%.0f", t
+    }')
+    if [[ -n $hit ]]; then
+        printf '  %-16s limit reached around %s\n' "" "$(date -d "@$hit" '+%a %b %-d, %H:%M')"
+    fi
+}
+
+projection() {
+    if ((ACTIVE)); then
+        project "5-hour window:" "$SESSION_PCT" "$SESSION_RESET" "$WINDOW"
+    else
+        echo "  5-hour window:   none running"
+    fi
+    project "Week:" "$WEEK_PCT" "$WEEK_RESET" "$WEEK"
+}
+
 report() {
     printf 'Claude usage report, %s\n' "$(date '+%F %H:%M %Z')"
     printf '\n== /usage ==\n%s\n' "$RAW"
+    printf '\n== Likely usage at the current pace ==\n'
+    projection
     printf '\n== Tokens, current 5-hour window (this machine) ==\n'
     token_table $((SESSION_RESET - ACTIVE * WINDOW))
     printf '\n== Tokens, current week (this machine) ==\n'
